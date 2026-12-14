@@ -5,6 +5,8 @@
  *   others gets "Does that make sense?" (never "wrong"). The sentence builds underneath in pale grey,
  *   in big print or joined letters, for the child to trace with a finger; Read says it aloud.
  * URL: ?go=board (choose a picture) · ?go=board&pic=space.station · &topic=space · &boxes=who,doing,where
+ *   &colours=off: plain white cards in the tray (no colour, icon or label), so children decide which box
+ *   each card goes in. The boxes keep their colours; a card takes its box's colour once it is accepted.
  * Widgit pictures on the cards come from the staff-only site (symbols.js); without them the cards show words.
  * Loaded before app.js; uses app.js helpers only inside functions. Nothing about the child is stored.
  */
@@ -19,6 +21,7 @@ function bdOn(){
 }
 const bdKinds = on => BOARD_KINDS.filter(k => k === 'who' || k === 'doing' || on[k]);
 const bdIs = () => settings.boardIs !== false;
+const bdPlain = () => settings.boardPlain === true;   // card colours off
 const bdFont = () => settings.boardFont === 'joined' ? 'joined' : 'print';
 // Joined letters fall back to a free UK school handwriting font when the school's own isn't installed.
 function bdLoadJoined(){
@@ -43,6 +46,8 @@ function boardHome(){
 function boardRoute(p){
   const bx = (p.get('boxes') || '').split(',').filter(k => BOARD_KINDS.includes(k));
   if (bx.length){ settings.boardBoxes = [...new Set(['who','doing', ...bx])]; saveSettings(); }
+  const col = p.get('colours');
+  if (col === 'off' || col === 'on'){ settings.boardPlain = col === 'off'; saveSettings(); }
   const [tid, pid] = (p.get('pic') || '').split('.');
   const t = TOPICS.find(x => x.id === tid);
   const pp = t && t.pictures.find(x => x.id === pid);
@@ -120,10 +125,13 @@ function bdCardHtml(it){
   const img = s ? `<span class="bd-sym"><img src="${esc(symUrl(s))}" alt="" draggable="false" onerror="this.parentNode.remove()"></span>` : '';
   return `${img}<span class="bd-w">${esc(text)}</span>`;
 }
+// Card colours off: a card in the tray is plain, with nothing (class, label) that says which box it goes in.
+// Once a box has accepted it, it takes that box's colour.
 function bdCardEl(it, where){
-  const c = el('button', `bd-card c-${it.kind}${bd.sel === it.uid ? ' sel' : ''}`, bdCardHtml(it));
+  const plain = bdPlain() && where === 'tray';
+  const c = el('button', `bd-card ${plain ? 'plain' : 'c-' + it.kind}${bd.sel === it.uid ? ' sel' : ''}`, bdCardHtml(it));
   c.type = 'button'; c.dataset.uid = it.uid; c.dataset.where = where;
-  c.setAttribute('aria-label', `${BD_LABEL[it.kind]} card: ${bdCardText(it)}`);
+  c.setAttribute('aria-label', plain ? `Card: ${bdCardText(it)}` : `${BD_LABEL[it.kind]} card: ${bdCardText(it)}`);
   c.addEventListener('pointerdown', bdDown);
   return c;
 }
@@ -137,7 +145,7 @@ function renderBoard(){
   // boxes
   const bx = $('#bdBoxes'); bx.innerHTML = ''; bx.style.setProperty('--n', kinds.length);
   kinds.forEach(k => {
-    const box = el('div', `bd-box b-${k}${bd.problem === k ? ' think' : ''}${bd.sel != null && bdItem(bd.sel).kind === k ? ' ready' : ''}`);
+    const box = el('div', `bd-box b-${k}${bd.problem === k ? ' think' : ''}${bd.sel != null && (bdPlain() || bdItem(bd.sel).kind === k) ? ' ready' : ''}`);
     box.dataset.kind = k;
     box.innerHTML = `<div class="bd-lab">${icon(CAT[k].icon)}<span>${BD_LABEL[k]}</span></div>`;
     const zone = el('div', 'bd-zone');
@@ -146,8 +154,9 @@ function renderBoard(){
     box.onclick = e => { if (e.target.closest('.bd-card')) return; if (bd.sel != null) bdDrop(bd.sel, k, null); };
     bx.appendChild(box);
   });
-  // tray (cards not in a box), mixed colours
+  // tray (cards not in a box), mixed colours (or all plain)
   const tr = $('#bdTray'); tr.innerHTML = '';
+  tr.classList.toggle('plain', bdPlain());
   const placedIds = new Set(Object.values(bd.placed));
   bd.items.forEach(it => {
     if (placedIds.has(it.uid)) { tr.appendChild(el('span', 'bd-card bd-gap')); return; }
@@ -177,7 +186,8 @@ function renderBoard(){
   let msg = bd.coach, kind = bd.coachKind;
   if (!msg){
     if (done){ msg = 'You made a sentence! Trace it with your finger, then press <b>Read it to me</b>.'; kind = 'good'; }
-    else msg = 'Drag each card into the box of the same colour. Or tap a card, then tap its box.';
+    else msg = bdPlain() ? 'Drag each card into the box where it makes sense. Or tap a card, then tap a box.'
+                         : 'Drag each card into the box of the same colour. Or tap a card, then tap its box.';
   }
   co.className = 'coach' + (kind ? ' ' + kind : '');
   co.innerHTML = `<span class="ic">${kind === 'good' ? '🌟' : kind === 'think' ? '🤔' : '👉'}</span><span>${msg}</span>`;
@@ -205,7 +215,7 @@ function bdMove(e){
     document.body.appendChild(d.ghost);
     d.src.classList.add('lifted');
     bd.sel = null;
-    document.querySelectorAll('.bd-box').forEach(b => b.classList.toggle('ready', b.dataset.kind === bdItem(d.uid).kind));
+    document.querySelectorAll('.bd-box').forEach(b => b.classList.toggle('ready', bdPlain() || b.dataset.kind === bdItem(d.uid).kind));
   }
   e.preventDefault();
   d.ghost.style.left = (e.clientX - d.dx) + 'px'; d.ghost.style.top = (e.clientY - d.dy) + 'px';
@@ -249,7 +259,7 @@ function bdTap(uid, from){
   bd.sel = bd.sel === uid ? null : uid;
   if (bd.sel != null){
     const it = bdItem(uid);
-    bd.coach = `Now tap the <b>${BD_LABEL[it.kind]}</b> box.`; bd.coachKind = null;
+    bd.coach = bdPlain() ? 'Now tap the box where it makes sense.' : `Now tap the <b>${BD_LABEL[it.kind]}</b> box.`; bd.coachKind = null;
     if (settings.readCards && canSpeak()) say(bdCardText(it));
   } else bd.coach = null;
   renderBoard();
@@ -266,7 +276,8 @@ function bdDrop(uid, kind, d){
   if (it.kind !== kind){
     // the wrong colour: the card slides back to where it came from
     bd.sel = null;
-    bd.coach = `That is a <b>${BD_LABEL[it.kind]}</b> card. It goes in the ${{who:'orange', doing:'yellow', what:'green', where:'blue'}[it.kind]} <b>${BD_LABEL[it.kind]}</b> box.`;
+    // (card colours off: never say which box is right, so the child still decides)
+    bd.coach = bdPlain() ? `Does that make sense in the <b>${BD_LABEL[kind]}</b> box? Try another box.` : `That is a <b>${BD_LABEL[it.kind]}</b> card. It goes in the ${{who:'orange', doing:'yellow', what:'green', where:'blue'}[it.kind]} <b>${BD_LABEL[it.kind]}</b> box.`;
     bd.coachKind = 'think';
     const shake = () => { renderBoard(); const b = document.querySelector(`.bd-box[data-kind="${kind}"]`); if (b){ b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 500); } };
     if (d) bdSlideBack(d, shake); else shake();
@@ -345,7 +356,7 @@ function bdClearTrace(){
 /* ---------- for the adult (buttons in the bar under the header; hidden when a child is locked to the board) ---------- */
 function bdSheet(){
   const boxes = bdKinds(bd.on).join(',');
-  window.open(`print.html?kind=board&pics=${topic.id}.${bd.pic.id}&boxes=${boxes}&is=${bdIs() ? 1 : 0}`, '_blank', 'noopener');
+  window.open(`print.html?kind=board&pics=${topic.id}.${bd.pic.id}&boxes=${boxes}&is=${bdIs() ? 1 : 0}&colours=${bdPlain() ? 'off' : 'on'}`, '_blank', 'noopener');
 }
 function bdOptions(){
   const b = new Set(bdKinds(bdOn()));
@@ -358,14 +369,15 @@ function bdOptions(){
         <label class="t-check"><input type="checkbox" id="bdoWhat" ${b.has('what') ? 'checked' : ''}> <span class="t-key c-what">what</span></label>
         <label class="t-check"><input type="checkbox" id="bdoWhere" ${b.has('where') ? 'checked' : ''}> <span class="t-key c-where">where</span></label>
       </div></div>
+      <div class="row"><label>Card colours</label>${seg('boardPlain', [[false, 'On: each card has its box colour'], [true, 'Off: plain white cards, children decide']], bdPlain())}</div>
       <div class="row"><label>Doing words</label>${seg('boardIs', [[true, 'is jumping'], [false, 'jumps']], bdIs())}</div>
       <div class="row"><label>Letters</label>${seg('boardFont', [['print', 'Print (Sassoon)'], ['joined', 'Joined (cursive)']], bdFont())}</div>
       <div class="row"><label>Cards for each box</label>${seg('boardPer', [[2, '2'], [3, '3'], [4, '4']], settings.boardPer || 3)}</div>
-      <p class="note">Saved on this device. Who and doing are always on. Changing the boxes or the number of cards starts the picture again.</p>
+      <p class="note">Saved on this device. Who and doing are always on. Changing the boxes or the number of cards starts the picture again. Card colours off: the cards are plain white, so children work out which box each card goes in. A card takes its box colour once it is in the right box.</p>
     </div>`);
   document.querySelectorAll('.bd-opts .seg').forEach(sg => sg.querySelectorAll('button').forEach(btn => btn.onclick = () => {
     const k = sg.dataset.k, v = btn.dataset.v;
-    settings[k] = k === 'boardIs' ? v === 'true' : k === 'boardPer' ? +v : v;
+    settings[k] = k === 'boardIs' || k === 'boardPlain' ? v === 'true' : k === 'boardPer' ? +v : v;
     sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
     saveSettings();
     if (k === 'boardFont' && v === 'joined') bdLoadJoined();

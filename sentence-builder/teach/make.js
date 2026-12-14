@@ -247,11 +247,9 @@ function mkPresent(snaps){
 function mkPrint(snaps){
   let box = document.getElementById('mkPrint');
   if (!box) { box = document.createElement('div'); box.id = 'mkPrint'; document.body.appendChild(box); }
-  const any = snaps.some(s => s.anyPic);
   box.style.setProperty('--mk-print', mk.size || '1');
   box.innerHTML = (mk.title.trim() ? `<h1>${mkEsc(mk.title)}</h1>` : '') +
-    snaps.map(s => `<div class="mk-strip">${mkSentenceHTML(s, false)}</div>`).join('') +
-    (any ? `<p class="mk-credit">${mkEsc(SYM.credit)}</p>` : '');
+    snaps.map(s => `<div class="mk-strip">${mkSentenceHTML(s, false)}</div>`).join('');
   const imgs = [...box.querySelectorAll('img')];
   const ready = Promise.race([
     Promise.all(imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))),
@@ -570,7 +568,7 @@ function mkRender(){
       const miss = mkMissing(s);
       return `<div class="mk-row" data-i="${i}">${mkSentenceHTML(s, true)}` +
         (miss.length ? `<p class="mk-miss">No picture for: ${miss.map(mkEsc).join(', ')}. Tap a word to choose a picture.</p>` : '') + `</div>`;
-    }).join('') + (mkSnaps.some(s => s.anyPic) ? `<p class="mk-credit">${mkEsc(SYM.credit)}</p>` : '');
+    }).join('');
   }
   ['mkShowBtn', 'mkPrintBtn', 'mkSaveBtn', 'mkPptBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !mkSnaps.length; });
 }

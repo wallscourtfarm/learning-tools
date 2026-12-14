@@ -417,6 +417,9 @@ button.pf-letter:hover{border-color:var(--brand)}
 .bd-card{width:var(--card-w);min-height:calc(var(--sym) + 2.9em);border:0;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   color:#fff;font-family:'Andika',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 3px 0 rgba(0,0,0,.18);transition:opacity .2s}
 .bd-card.c-who{background:var(--who)} .bd-card.c-doing{background:var(--doing);color:#3a2c00} .bd-card.c-what{background:var(--what)} .bd-card.c-where{background:var(--where)}
+/* card colours off: plain white cards with a dark border, so children decide which box */
+.bd-card.plain{background:#fff;color:#1d2433;border:3px solid #1d2433}
+.bd-card.plain .bd-sym{border:2px solid #e3e6eb}
 .bd-sym{background:#fff;border-radius:10px;padding:4px;display:flex;align-items:center;justify-content:center;width:calc(var(--sym) + 8px);height:calc(var(--sym) + 8px)}
 .bd-sym img{max-width:100%;max-height:100%;display:block;pointer-events:none}
 .bd-w{font-size:var(--cw);line-height:1.15;text-align:center;overflow-wrap:anywhere}

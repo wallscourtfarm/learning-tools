@@ -17,7 +17,7 @@ function teacherActivities(){
   return g;
 }
 
-let tchoice = {act:'complete:gap', pics:null, lock:true};
+let tchoice = {act:'complete:gap', pics:null, lock:true, plain:false};
 function teacherLink(){
   const [kind, val] = tchoice.act.split(':');
   const q = [];
@@ -25,7 +25,7 @@ function teacherLink(){
   else if (kind === 'complete') q.push(`complete=${val}`);
   else if (kind === 'fix') q.push(`fix=${val}`);
   else if (kind === 'sounds') q.push(`sounds=${val}`);
-  else if (kind === 'board') q.push('go=board', `boxes=${val}`);
+  else if (kind === 'board') q.push('go=board', `boxes=${val}`, `colours=${tchoice.plain ? 'off' : 'on'}`);
   else q.push('mode=write');
   const pics = tchoice.pics || `topic:${topic.id}`;
   if (kind !== 'sounds'){
@@ -48,6 +48,7 @@ function teacherPanel(){
       <div class="t-form">
         <label>Activity<select id="tAct">${actOpts}</select></label>
         <label id="tPicWrap">Pictures<select id="tPics">${picOpts}</select></label>
+        <label class="t-check" id="tPlainWrap"><input type="checkbox" id="tPlain"> Card colours off (plain white cards, so the child decides which box each card goes in)</label>
         <label class="t-check"><input type="checkbox" id="tLock"> Keep them on this activity (hides the menu)</label>
       </div>
       <div class="t-out">
@@ -63,7 +64,7 @@ function teacherPanel(){
       </div>
     </div>
     <div class="step-cards t-more">
-      <a class="step-card fix-card" href="teach/index.html"><h3>📺 Teach on the board</h3><p>Type any sentence and it is colour-coded. Add Widgit pictures, sound boxes or hidden words, then show it on the board or print it. Also each year group's sentence types.</p></a>
+      <a class="step-card fix-card" href="teach/index.html"><h3>📺 Teach on the board</h3><p>Type any sentence and it is colour-coded. Add pictures, sound boxes or hidden words, then show it on the board or print it. Also each year group's sentence types.</p></a>
       <a class="step-card fix-card" href="print.html" target="_blank" rel="noopener"><h3>🖨️ Printables</h3><p>Desk mat, word cards, sentence strips, Fix it and Complete it sheets, and Picture board worksheets (cut out and stick).</p></a>
       <a class="step-card fix-card" href="teach/reference-guide.pdf" target="_blank" rel="noopener"><h3>📄 Reference guide</h3><p>The colour-coded sentence progression, Year 1 to Year 6.</p></a>
       <button class="step-card fix-card" id="tSettings"><h3>⚙️ Settings</h3><p>Extras allowed, read aloud on or off, reading speed. Saved on this device.</p></button>
@@ -76,17 +77,18 @@ function teacherPanel(){
         <li><b>You choose</b> which activity each child does with <b>Send a child to an activity</b> above. Same colours everywhere: <span class="t-key c-who">who</span> <span class="t-key c-doing">doing</span> <span class="t-key c-what">what</span> <span class="t-key c-where">where</span> <span class="t-key c-when">when</span> <span class="t-key c-how">how</span> <span class="t-key c-describe">describe</span></li>
       </ul>
     </div>`;
-  const act = $('#tAct'), pics = $('#tPics'), lock = $('#tLock');
-  act.value = tchoice.act; pics.value = tchoice.pics || `topic:${topic.id}`; lock.checked = tchoice.lock;
+  const act = $('#tAct'), pics = $('#tPics'), lock = $('#tLock'), plain = $('#tPlain');
+  act.value = tchoice.act; pics.value = tchoice.pics || `topic:${topic.id}`; lock.checked = tchoice.lock; plain.checked = tchoice.plain;
   const update = () => {
-    tchoice = {act:act.value, pics:pics.value, lock:lock.checked};
+    tchoice = {act:act.value, pics:pics.value, lock:lock.checked, plain:plain.checked};
     $('#tPicWrap').hidden = act.value.startsWith('sounds:');
+    $('#tPlainWrap').hidden = !act.value.startsWith('board:');
     const url = teacherLink();
     $('#tLink').value = url;
     try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#tQr').innerHTML = q.createSvgTag({cellSize:5, margin:2, scalable:true}); }
     catch(e){ $('#tQr').innerHTML = ''; }
   };
-  act.onchange = pics.onchange = lock.onchange = update;
+  act.onchange = pics.onchange = lock.onchange = plain.onchange = update;
   $('#tCopy').onclick = async () => {
     try { await navigator.clipboard.writeText($('#tLink').value); $('#tCopy').textContent = '✅ Copied'; }
     catch(e){ $('#tLink').select(); document.execCommand('copy'); $('#tCopy').textContent = '✅ Copied'; }

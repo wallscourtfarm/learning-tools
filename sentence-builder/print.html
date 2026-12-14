@@ -198,6 +198,9 @@
   <label id="bwCardsWrap">Cards for each box
     <select id="bwCards"><option value="1">1 (just the right card)</option><option value="2">2 (choose the one that fits)</option></select>
   </label>
+  <label id="bwColWrap">Card colours on the cut-out strip
+    <select id="bwCol"><option value="on">On (each card has its box colour)</option><option value="off">Off (black outline cards, children sort them)</option></select>
+  </label>
   <label id="bwIsWrap">Doing words
     <select id="bwIs"><option value="1">is jumping</option><option value="0">jumps</option></select>
   </label>
@@ -208,20 +211,20 @@
 <p class="hint" id="hint"></p>
 <div id="out"></div>
 
-<script src="content.js?v=14.12.26a"></script>
-<script src="topics/stories-more.js?v=14.12.26a"></script>
-<script src="topics/settings.js?v=14.12.26a"></script>
-<script src="topics/characters.js?v=14.12.26a"></script>
-<script src="topics/history-more.js?v=14.12.26a"></script>
-<script src="topics/science.js?v=14.12.26a"></script>
-<script src="topics/geography.js?v=14.12.26a"></script>
-<script src="topics/scigeo-more.js?v=14.12.26a"></script>
-<script src="topics/history-more2.js?v=14.12.26a"></script>
-<script src="topics/everyday.js?v=14.12.26a"></script>
-<script src="engine.js?v=14.12.26a"></script>
-<script src="symbols.js?v=14.12.26a"></script>
+<script src="content.js?v=14.12.26b"></script>
+<script src="topics/stories-more.js?v=14.12.26b"></script>
+<script src="topics/settings.js?v=14.12.26b"></script>
+<script src="topics/characters.js?v=14.12.26b"></script>
+<script src="topics/history-more.js?v=14.12.26b"></script>
+<script src="topics/science.js?v=14.12.26b"></script>
+<script src="topics/geography.js?v=14.12.26b"></script>
+<script src="topics/scigeo-more.js?v=14.12.26b"></script>
+<script src="topics/history-more2.js?v=14.12.26b"></script>
+<script src="topics/everyday.js?v=14.12.26b"></script>
+<script src="engine.js?v=14.12.26b"></script>
+<script src="symbols.js?v=14.12.26b"></script>
 <script>
-const VERSION = '14.12.26a';
+const VERSION = '14.12.26b';
 const $ = q => document.querySelector(q);
 const ICON = k => `icons/${k}.png`;
 const LAB = {who:'who', doing:'doing', what:'what', where:'where', when:'when', how:'how', describe:'describe'};
@@ -402,7 +405,8 @@ function complete(){
 }
 
 /* ---------- picture board worksheet (cut and stick) ---------- */
-// ?kind=board&pics=space.station,farm.barn&boxes=who,doing,where&per=1&cards=1&is=1
+// ?kind=board&pics=space.station,farm.barn&boxes=who,doing,where&per=1&cards=1&is=1&colours=on|off
+// colours=off: the cut-out cards are black outlines with no colour, so children sort them into the boxes.
 let bwPicks = [], bwCache = null;
 const bwFind = key => { const [tid, pid] = String(key).split('.'); const t = TOPICS.find(x => x.id === tid); const p = t && t.pictures.find(x => x.id === pid); return p ? {key, p} : null; };
 const bwOn = () => ({what: $('#bwWhat').checked, where: $('#bwWhere').checked});
@@ -416,16 +420,17 @@ function board(){
   if (!bwPicks.length){ const x = bwFind(picSel.value); if (x) bwPicks.push(x); }
   bwShowPicks();
   const on = bwOn(), kinds = bwKinds(on), useIs = $('#bwIs').value === '1', per = +$('#bwPer').value, nCards = +$('#bwCards').value;
+  const plain = $('#bwCol').value === 'off';
   const key = [bwPicks.map(x => x.key).join(','), kinds.join(','), nCards].join('|');
   if (!bwCache || bwCache.key !== key) bwCache = {key, items: bwPicks.map(x => ({x, t: boardTray(x.p, on, nCards)}))};
   const items = bwCache.items.filter(it => it.t);
   const lab = k => `<span class="lab" style="color:var(--${k})"><img src="${ICON(k)}" class="${k}" alt="">${LAB[k]}</span>`;
   const one = it => {
     const cards = shuffle(kinds.flatMap(k => it.t.tray[k].map(c => ({k, w: bwText(k, c, useIs)}))));
-    const cardHtml = c => { const s = symForCard(c.k, c.w); return `<div class="bw-card" style="border-color:var(--${c.k})">${s ? `<img src="${esc(symUrl(s))}" alt="" onerror="this.remove()">` : ''}<b>${esc(c.w)}</b></div>`; };
+    const cardHtml = c => { const s = symForCard(c.k, c.w); return `<div class="bw-card" style="border-color:${plain ? '#1d2433' : `var(--${c.k})`}">${s ? `<img src="${esc(symUrl(s))}" alt="" onerror="this.remove()">` : ''}<b>${esc(c.w)}</b></div>`; };
     return `<div class="bw">
       <div class="bw-head"><h1>${esc(it.x.p.title)}</h1><span>Name: ____________________</span></div>
-      <p class="bw-steps">Cut out the cards. Stick each card in the box of the same colour. Read your sentence: does it make sense? Then write it on the line.</p>
+      <p class="bw-steps">Cut out the cards. ${plain ? 'Stick each card in the box where it makes sense.' : 'Stick each card in the box of the same colour.'} Read your sentence: does it make sense? Then write it on the line.</p>
       <div class="bw-top"><img class="bw-pic" src="${it.x.p.img}" alt="">
         <div class="bw-boxes" style="--n:${kinds.length}">${kinds.map(k => `<div class="bw-box" style="border-color:var(--${k})">${lab(k)}</div>`).join('')}</div></div>
       <div class="bw-write">✏️ Write your sentence</div>
@@ -443,7 +448,7 @@ symOnChange(() => { if ($('#kind').value === 'board') render(); });
 function render(){
   const k = $('#kind').value;
   $('#picWrap').hidden = !(k === 'cards' || k === 'fix' || k === 'complete' || k === 'board');
-  ['bwWrap','bwBoxWrap','bwPerWrap','bwCardsWrap','bwIsWrap'].forEach(id => { $('#' + id).hidden = k !== 'board'; });
+  ['bwWrap','bwBoxWrap','bwPerWrap','bwCardsWrap','bwColWrap','bwIsWrap'].forEach(id => { $('#' + id).hidden = k !== 'board'; });
   if (k === 'board') symLoad();
   $('#stepWrap').hidden = k !== 'strips';
   $('#fixWrap').hidden = k !== 'fix';
@@ -474,9 +479,10 @@ $('#ver').textContent = VERSION;
   if (q.get('boxes')){ const b = q.get('boxes').split(','); $('#bwWhat').checked = b.includes('what'); $('#bwWhere').checked = b.includes('where'); }
   if (q.get('per')) $('#bwPer').value = q.get('per');
   if (q.get('cards')) $('#bwCards').value = q.get('cards');
+  if (q.get('colours')) $('#bwCol').value = q.get('colours') === 'off' ? 'off' : 'on';
   if (q.get('is')) $('#bwIs').value = q.get('is') === '0' ? '0' : '1';
 })();
-['kind','pic','step','fixType','bwWhat','bwWhere','bwPer','bwCards','bwIs'].forEach(id => $('#' + id).onchange = render);
+['kind','pic','step','fixType','bwWhat','bwWhere','bwPer','bwCards','bwCol','bwIs'].forEach(id => $('#' + id).onchange = render);
 $('#again').onclick = () => { fixCache = null; compCache = null; bwCache = null; render(); };
 $('#bwAdd').onclick = () => { const x = bwFind(picSel.value); if (x && !bwPicks.some(y => y.key === x.key)) bwPicks.push(x); render(); };
 $('#printBtn').onclick = () => window.print();
