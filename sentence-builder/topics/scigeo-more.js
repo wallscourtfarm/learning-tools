@@ -19,7 +19,7 @@ TOPICS.find(t => t.id === 'science').pictures.push(
       {id:'looks', t:'looks at', needs:'what', who:['girl','boy']},
       {id:'drips', t:'drips', needs:'none', who:['water','paper']},
       {id:'soaks', t:'soaks into', needs:'what', who:['water']},
-      {id:'waterproof', t:'is waterproof', needs:'none', who:['foil']},
+      {id:'dry', t:'stays dry', needs:'none', who:['foil']},
       {id:'soggy', t:'gets soggy', needs:'none', who:['paper']},
       {id:'sits', t:'sits', needs:'none', who:['teddy']},
       {id:'wears', t:'wears', needs:'what', who:['teddy']}
@@ -35,7 +35,7 @@ TOPICS.find(t => t.id === 'science').pictures.push(
     where:[
       {id:'onto', t:'onto the foil', who:['girl'], doing:['pours']},
       {id:'cup', t:'into the cup', doing:['drips']},
-      {id:'over', t:'over the cup', who:['foil','paper'], doing:['waterproof','soggy']},
+      {id:'over', t:'over the cup', who:['foil','paper'], doing:['dry','soggy']},
       {id:'table', t:'on the table', who:['girl','boy','teddy'], doing:['tests','looks','sits']},
       {id:'lens', t:'through a hand lens', who:['boy'], doing:['looks']},
       {id:'window', t:'by the rainy window', who:['girl','boy','teddy'], doing:['tests','looks','sits','wears']},
@@ -46,6 +46,7 @@ TOPICS.find(t => t.id === 'science').pictures.push(
       {id:'curious', t:'curious', who:['girl','boy']},
       {id:'shiny', t:'shiny', who:['foil']},
       {id:'crinkly', t:'crinkly', who:['foil']},
+      {id:'waterproof', t:'waterproof', who:['foil']},
       {id:'soggy', t:'soggy', who:['paper']},
       {id:'soft', t:'soft', who:['paper','teddy']},
       {id:'brown', t:'brown', who:['teddy']}

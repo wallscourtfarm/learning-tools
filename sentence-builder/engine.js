@@ -66,9 +66,12 @@ function verbBase(w){
   if (/s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
   return w;
 }
-const DOUBLE_LAST = new Set('begin forget admit permit refer prefer occur regret upset control patrol compel rebel propel equip kidnap worship'.split(' '));
+const DOUBLE_LAST = new Set('begin forget admit permit refer prefer occur regret upset control patrol compel rebel propel equip kidnap worship unwrap unzip unpin unplug rerun'.split(' '));
 // run -> running, sit -> sitting, begin -> beginning; British travel -> travelling
-const cvc = b => DOUBLE_LAST.has(b) || (/^[^aeiou]*[aeiou][bdgklmnprtvz]$/.test(b) && !/(w|x|y)$/.test(b)) || /[^aeiou][aeiou]l$/.test(b) && b.length > 4;
+// British l-doubling after two vowel letters: dial -> dialling, fuel -> fuelling
+const DOUBLE_L = new Set('dial fuel duel'.split(' '));
+const cvc1 = b => /^[^aeiou]*[aeiou][bdgklmnprtvz]$/.test(b) && !/(w|x|y)$/.test(b);
+const cvc = b => DOUBLE_LAST.has(b) || DOUBLE_L.has(b) || cvc1(b) || /[^aeiou][aeiou]l$/.test(b) && b.length > 4;
 function ingForm(b){
   if (b === 'be') return 'being';
   if (/ie$/.test(b)) return b.slice(0, -2) + 'ying';
@@ -87,6 +90,8 @@ function participle(b){
 function doingWith(t, aux){
   if (!aux) return t;
   const [head, ...rest] = t.split(' ');
+  // "does not dissolve" -> "is not dissolving", "has not dissolved", "will not dissolve"
+  if ((head === 'does' || head === 'do') && rest[0] === 'not' && rest.length > 1) return ['not', doingWith(rest.slice(1).join(' '), aux)].join(' ');
   const b = verbBase(head);
   const f = (aux === 'is' || aux === 'was') ? ingForm(b) : (aux === 'has' || aux === 'had') ? participle(b) : b;
   return [f, ...rest].join(' ');

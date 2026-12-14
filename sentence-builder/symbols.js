@@ -60,6 +60,9 @@ function symForms(w, lemma){
   if (w.endsWith('ied')) out.push(w.slice(0, -3) + 'y');
   if (w.endsWith('ed')) { out.push(w.slice(0, -2)); out.push(w.slice(0, -1)); }
   if (w.endsWith('ing')) { out.push(w.slice(0, -3)); out.push(w.slice(0, -3) + 'e'); }
+  // running -> run, stopped -> stop (after the plain forms, so falling still tries fall first)
+  if (/([bdgklmnprtvz])\1(ing|ed)$/.test(w)) out.push(w.replace(/(ing|ed)$/, '').slice(0, -1));
+  if (w.endsWith('ying')) out.push(w.slice(0, -4) + 'ie');   // lying -> lie, dying -> die
   return [...new Set(out)];
 }
 function symLookup(text, lemma){
@@ -86,13 +89,26 @@ function symSearch(q){
  * the whole card first, then without its little words (the, in, at…), then the main word
  * (the verb for a doing card, the last word for the others). null if none, or not loaded. */
 const SYM_SMALL = new Set('the a an of to in on at by into onto under over above below behind beside near next through across along around up down out off inside outside with from for his her their its some is was'.split(' '));
+// Doing cards whose word has a second meaning in the library: the verb's own picture (by symbol id),
+// and the pictures never to show on a doing card (sea waves for "waves", untruth for "lies").
+const SYM_DOING = {wave:'waving', lie:'lying-down'};
+const SYM_NOT_DOING = new Set(['waves', 'lie']);
 function symForCard(kind, text){
   if (SYM.state !== 'ready') return null;
   const words = symNorm(text).split(' ').filter(Boolean);
   const content = words.filter(w => !SYM_SMALL.has(w));
   const tries = [words.join(' '), content.join(' ')];
-  if (kind === 'doing') tries.push(words[0], content[0]);
+  if (kind === 'doing'){
+    if (words.includes('not')) return null;   // "is not dissolving": the verb's picture would say the opposite
+    const verb = content.find(w => w !== 'not');
+    for (const f of verb ? symForms(verb) : []) if (SYM_DOING[f]) return SYM.byId.get(SYM_DOING[f]) || null;
+    tries.push(words[0], verb);
+  }
   else tries.push(content[content.length - 1], content[0]);
-  for (const t of tries) { if (!t) continue; const s = symLookup(t); if (s) return s; }
+  for (const t of tries) {
+    if (!t) continue;
+    const s = symLookup(t);
+    if (s && !(kind === 'doing' && SYM_NOT_DOING.has(s.id))) return s;
+  }
   return null;
 }
