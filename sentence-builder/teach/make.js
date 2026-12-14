@@ -16,8 +16,6 @@
  */
 const MK_KEY = 'wfa_scp_make_v1';
 const MK_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const SYM_SITE = 'https://slides.wallscourt-farm-academy.co.uk/symbols/';
-const SYM_BASE = MK_LOCAL ? 'http://localhost:8772/' : SYM_SITE;   // local copy of the OneDrive library when testing
 const MK_WORDS = {
   show:  {label:'The words', one:'The word', eg:'<span class="eg-t">fox</span>'},
   split: {label:'Split into sounds',  eg:'<span class="eg-f"><i>f</i><i>o</i><i>x</i></span>'},
@@ -53,75 +51,14 @@ function mkStore(){
 const mkEsc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mkLines = () => mk.text.split(/\n+/).map(s => s.trim()).filter(Boolean);
 
-/* ---------------- Widgit word list, from the staff-only site ---------------- */
-const SYM = {state:'idle', exact:new Map(), alias:new Map(), byId:new Map(), all:[], credit:'Widgit Symbols © Widgit Software 2002-2026 www.widgit.com'};
-const symNorm = s => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  .replace(/[‘’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
-function symIndex(data){
-  SYM.exact = new Map(); SYM.alias = new Map(); SYM.byId = new Map();
-  // plain ids before numbered variants (bat before bat-2)
-  const rows = data.symbols.map(([id, word, aliases, file]) => ({id, word, aliases: aliases || [], file}))
-    .sort((a, b) => (/-\d+$/.test(a.id)) - (/-\d+$/.test(b.id)));
-  rows.forEach(s => {
-    SYM.byId.set(s.id, s);
-    if (!SYM.exact.has(symNorm(s.word))) SYM.exact.set(symNorm(s.word), s);
-    s.aliases.forEach(a => { if (!SYM.alias.has(symNorm(a))) SYM.alias.set(symNorm(a), s); });
-  });
-  SYM.all = rows;
-  if (data.credit) SYM.credit = data.credit;
-}
-function symLoad(){
-  if (SYM.state === 'ready' || SYM.state === 'loading') return;
-  SYM.state = 'loading'; mkRender();
-  delete window.WIDGIT_SYMBOLS;
-  const s = document.createElement('script');
-  s.src = SYM_BASE + 'catalogue.js?t=' + Date.now();
-  const done = () => {
-    s.remove();
-    if (window.WIDGIT_SYMBOLS && Array.isArray(window.WIDGIT_SYMBOLS.symbols)) { symIndex(window.WIDGIT_SYMBOLS); SYM.state = 'ready'; }
-    else SYM.state = 'signin';
-    mkRender();
-  };
-  s.onload = done; s.onerror = done;
-  document.head.appendChild(s);
-}
+/* ---------------- Widgit word list, from the staff-only site ----------------
+ * The loader (SYM, symLoad, symLookup, symSearch, symUrl, SYM_BASE, SYM_SITE) is shared with the
+ * Picture board and the printables: ../symbols.js, loaded before this file. */
+symOnChange(() => mkRender());
 // Back from signing in on the other tab: try again.
 function symRetry(){ if (SYM.state === 'signin' && mk.pics !== 'off'){ SYM.state = 'idle'; symLoad(); } }
 window.addEventListener('focus', symRetry);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) symRetry(); });
-const symUrl = s => SYM_BASE + encodeURI(s.file);
-
-function symForms(w, lemma){
-  const out = [w];
-  if (lemma && lemma !== w) out.push(lemma);
-  if (w.endsWith("'s")) out.push(w.slice(0, -2));
-  if (w.endsWith('ies')) out.push(w.slice(0, -3) + 'y');
-  if (w.endsWith('es')) out.push(w.slice(0, -2));
-  if (w.endsWith('s')) out.push(w.slice(0, -1));
-  if (w.endsWith('ied')) out.push(w.slice(0, -3) + 'y');
-  if (w.endsWith('ed')) { out.push(w.slice(0, -2)); out.push(w.slice(0, -1)); }
-  if (w.endsWith('ing')) { out.push(w.slice(0, -3)); out.push(w.slice(0, -3) + 'e'); }
-  return [...new Set(out)];
-}
-function symLookup(text, lemma){
-  const w = symNorm(text);
-  if (!w || SYM.state !== 'ready') return null;
-  for (const f of symForms(w, lemma)) {
-    if (SYM.exact.has(f)) return SYM.exact.get(f);
-    if (SYM.alias.has(f)) return SYM.alias.get(f);
-  }
-  return null;
-}
-function symSearch(q){
-  q = symNorm(q); if (!q) return [];
-  const starts = [], has = [];
-  SYM.all.forEach(s => {
-    const names = [s.word, ...s.aliases].map(symNorm);
-    if (names.some(n => n === q || n.startsWith(q))) starts.push(s);
-    else if (names.some(n => n.includes(q))) has.push(s);
-  });
-  return starts.concat(has).slice(0, 24);
-}
 
 /* ---------------- sounds for a sound box (phoneme frame) ----------------
  * Longest match over Letters and Sounds graphemes (Phases 2-5), with split digraphs (a-e, i-e…).

@@ -6,10 +6,11 @@
  * Fix it mode: generated run-on, comma-splice, missing-comma, "and… and…" and overloaded
  * sentences for children to repair.
  * Complete it mode (complete.js): fill the missing colour, and Sentence or not?
+ * Picture board (board.js): Colourful Semantics cards into coloured boxes, then trace the sentence.
  * Nothing about the child is stored; only teacher settings, on this device. Picture word
  * banks live in content.js; the sentence engine (parts, text, sense check) in engine.js.
  */
-const VERSION = '27.11.26a';
+const VERSION = '14.12.26a';
 
 const CAT = {
   who:      {label:'who',      icon:'who',      q:() => 'Who or what is in the picture?'},
@@ -163,14 +164,14 @@ function readSentence(opts = {}){ speakTokens(buildTokens(opts), () => { heard =
 // view: menu | build | free | complete | fix | sounds | teacher
 let homeView = 'menu';
 const SECTIONS = {menu:['.intro'], build:['#stepsSec','#picsSec'], free:['#picsSec'], complete:['#completeSec'],
-                  fix:['#fixSec'], sounds:['#soundsSec'], teacher:['#teacherSec']};
+                  fix:['#fixSec'], sounds:['#soundsSec'], teacher:['#teacherSec'], board:['#boardSec']};
 function showHome(view){
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (view) homeView = view;
   if (homeView === 'free') step = 'F';
   if (homeView === 'build' && isFree()) step = settings.lastStep || 1;
   mode = 'build'; pic = null;
-  $('#home').hidden = false; $('#build').hidden = true;
+  $('#home').hidden = false; $('#build').hidden = true; $('#board').hidden = true;
   document.querySelectorAll('#home > section').forEach(sec => sec.hidden = true);
   SECTIONS[homeView].forEach(q => { const n = document.querySelector('#home ' + q); if (n) n.hidden = false; });
   // a child sent here by the teacher only chooses a picture: the step and picture set are fixed
@@ -180,7 +181,7 @@ function showHome(view){
   // a "Home ›" bar on every page except the menu itself
   if (homeView === 'menu') $('#crumbs').hidden = true;
   else {
-    const names = {build:'🧱 Build a sentence', free:'✨ Free build', complete:'🧩 Complete it', fix:'🔧 Fix it', sounds:'🔤 Sound it out', teacher:'🎓 Teacher'};
+    const names = {build:'🧱 Build a sentence', free:'✨ Free build', complete:'🧩 Complete it', fix:'🔧 Fix it', sounds:'🔤 Sound it out', teacher:'🎓 Teacher', board:'🖼️ Picture board'};
     $('#crumbs').hidden = false;
     $('#crumbPath').innerHTML = (locked ? '<span>🔒</span>' : '<a href="#" data-crumb="home">Home</a><span>›</span>') + `<b>${names[homeView]}</b>`;
     const h = $('#crumbPath').querySelector('[data-crumb]'); if (h) h.onclick = e => { e.preventDefault(); navTo('home'); };
@@ -196,6 +197,7 @@ function showHome(view){
   });
   if (homeView === 'sounds' && typeof soundCards === 'function') soundCards();
   if (homeView === 'teacher' && typeof teacherPanel === 'function') teacherPanel();
+  if (homeView === 'board' && typeof boardHome === 'function') boardHome();
   Object.entries(STEPS).forEach(([n, st]) => {
     if (n === 'F') return;
     const b = el('button', 'step-card' + (String(n) === String(step) ? ' on' : ''));
@@ -268,6 +270,7 @@ function navTo(key){
 // The bar under the header on every activity screen: where you are, and what you can change.
 function setCrumbs(tag, title){
   $('#crumbs').hidden = false;
+  if (mode !== 'board') $('#board').hidden = true;
   requestAnimationFrame(fitHeader);
   $('#crumbPath').innerHTML = (locked ? '<span>🔒</span>' : `<a href="#" data-crumb="home">Home</a><span>›</span>`) + `${tag}${title ? `<span>›</span><b>${esc(title)}</b>` : ''}`;
   const hc = $('#crumbPath').querySelector('[data-crumb]'); if (hc) hc.onclick = e => { e.preventDefault(); navTo('home'); };
@@ -289,6 +292,10 @@ function setCrumbs(tag, title){
   } else if (mode === 'sounds'){
     setNav('sounds');
     if (!locked) add('🔤 Change words', () => navTo('sounds'));
+  } else if (mode === 'board'){
+    setNav('board');
+    add('🖼️ Change picture', () => choosePictureModal(p => startBoard(p)));
+    if (!locked){ add('⚙️ Boxes and letters', bdOptions); add('🖨️ Make a worksheet', bdSheet); }
   } else if (mode === 'write'){
     setNav('write');
     add(wr.pic ? '🖼️ Change picture' : '🖼️ Add a picture', () => choosePictureModal(p => startWrite(p)));
@@ -522,6 +529,7 @@ function render(){
   if (mode === 'write') return renderWrite();
   if (mode === 'complete') return renderComplete();
   if (mode === 'sounds') return renderSounds();
+  if (mode === 'board') return renderBoard();
   renderLine(); renderTools(); renderCoach(); renderBank();
   if (typeof renderTarget === 'function') renderTarget(buildTokens());
 }
@@ -2067,6 +2075,7 @@ function route(){
   const tp = TOPICS.find(x => x.id === p.get('topic')); if (tp) topic = tp;
   const sp = p.get('step'); const st = isNaN(+sp) ? sp : +sp; if (STEPS[st]){ step = st; if (st !== 'F'){ settings.step = st; settings.lastStep = st; } }
   const goKey = p.get('go');
+  if (goKey === 'board' && typeof boardRoute === 'function' && boardRoute(p)) return;
   if (goKey && SECTIONS[goKey]){ showHome(goKey); window.scrollTo(0, 0); return; }
   if (SOUND_LISTS[p.get('sounds')]){ startSounds(p.get('sounds')); return; }
   if (p.get('mode') === 'write'){ startWrite(); return; }

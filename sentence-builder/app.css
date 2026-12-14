@@ -385,3 +385,63 @@ button.pf-letter:hover{border-color:var(--brand)}
 .pf-mini i{display:inline-block;width:2px;background:var(--ink);margin:0 3px}
 @media (max-width:600px){ .pf-letter{min-width:44px;font-size:1.8rem;padding:6px} .pf-gap{width:24px} .pf-frame{min-width:48px;height:52px;font-size:1.6rem} }
 .pf-minis{margin-top:6px}
+
+/* ---------- Picture board (board.js) ---------- */
+/* School handwriting fonts: used if installed on the device (never bundled); otherwise Andika / Playwrite GB J */
+@font-face{font-family:'WFA Sassoon Infant';src:local('SassoonInfantRg'),local('Sassoon Infant Rg'),local('Sassoon Infant'),local('SassoonInfant')}
+@font-face{font-family:'WFA Twinkl Cursive';src:local('TwinklCursiveLooped-Regular'),local('Twinkl Cursive Looped Regular'),local('Twinkl Cursive Looped')}
+#board{flex:1;width:100%;max-width:1900px;margin:0 auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px;
+  --card-w:clamp(124px,9.4vw,190px);--sym:clamp(40px,3.2vw,64px);--cw:clamp(1.1rem,1.45vw,1.8rem)}
+.bd-top{display:grid;grid-template-columns:minmax(260px,36%) 1fr;gap:14px;align-items:start}
+.bd-pic{background:#fff;border-radius:16px;padding:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.bd-pic img{width:100%;display:block;border-radius:10px;max-height:34vh;object-fit:contain}
+.bd-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bd-boxes{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:12px}
+.bd-box{border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.bd-box.b-who{background:var(--who)} .bd-box.b-doing{background:var(--doing)} .bd-box.b-what{background:var(--what)} .bd-box.b-where{background:var(--where)}
+.bd-lab{display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:clamp(1.2rem,1.6vw,2rem);padding:0 4px}
+.bd-box.b-doing .bd-lab{color:#3a2c00}
+.bd-lab img{height:1.3em;width:auto}
+.bd-zone{background:rgba(255,255,255,.85);border:4px dashed rgba(255,255,255,.95);border-radius:12px;min-height:calc(var(--sym) + 3em);display:flex;align-items:center;justify-content:center;padding:6px}
+.bd-box.ready .bd-zone{border-color:#1d2433;animation:pulse 1.4s ease infinite}
+.bd-box.over{transform:scale(1.04);box-shadow:0 0 0 6px rgba(29,36,51,.35)}
+.bd-box.think{box-shadow:0 0 0 6px var(--think)}
+.bd-box.nope{animation:bdShake .45s ease}
+@keyframes bdShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+.bd-btns{display:flex;flex-wrap:wrap;gap:10px}
+.bd-btns .btn{font-size:clamp(1rem,1.1vw,1.3rem);padding:10px 14px;min-height:52px}
+/* tablets on their side: a smaller picture so the boxes and the cards fit on the screen together */
+@media (min-width:901px) and (max-height:900px){ .bd-pic img{max-height:30vh} #board{--sym:clamp(36px,3vw,52px)} }
+#bdCoach{font-size:clamp(1.1rem,1.3vw,1.6rem)}
+.bd-tray{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);min-height:calc(var(--sym) + 5em)}
+.bd-card{width:var(--card-w);min-height:calc(var(--sym) + 2.9em);border:0;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:#fff;font-family:'Andika',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 3px 0 rgba(0,0,0,.18);transition:opacity .2s}
+.bd-card.c-who{background:var(--who)} .bd-card.c-doing{background:var(--doing);color:#3a2c00} .bd-card.c-what{background:var(--what)} .bd-card.c-where{background:var(--where)}
+.bd-sym{background:#fff;border-radius:10px;padding:4px;display:flex;align-items:center;justify-content:center;width:calc(var(--sym) + 8px);height:calc(var(--sym) + 8px)}
+.bd-sym img{max-width:100%;max-height:100%;display:block;pointer-events:none}
+.bd-w{font-size:var(--cw);line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.bd-card.sel{outline:5px solid #1d2433;outline-offset:3px;transform:translateY(-4px)}
+.bd-card.lifted{opacity:.25}
+.bd-card.bd-gap{background:transparent;box-shadow:none;border:3px dashed var(--line)}
+.bd-zone .bd-card{width:100%;max-width:calc(var(--card-w) * 1.25)}
+.bd-ghost{position:fixed;z-index:100;pointer-events:none;margin:0;transform:scale(1.06) rotate(-2deg);box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.bd-sent-wrap{position:relative;background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);min-height:calc(clamp(44px,3.4vw,80px) * 1.7)}
+.bd-sent{font-size:clamp(44px,3.4vw,80px);line-height:1.55;color:#c3c8d1;padding:6px 22px 10px;user-select:none;-webkit-user-select:none;word-spacing:.12em}
+.bd-sent.joined{line-height:1.75}
+.bd-sent span[class^="u-"]{border-bottom:6px solid transparent;transition:color .2s}
+.bd-sent .u-who{border-color:var(--who)} .bd-sent .u-doing{border-color:var(--doing)} .bd-sent .u-what{border-color:var(--what)} .bd-sent .u-where{border-color:var(--where)}
+.bd-sent .u-stop{border:0}
+.bd-sent span.speaking{color:#1d2433}
+.bd-empty{font-size:.45em;color:var(--muted);font-family:'Nunito',sans-serif;font-weight:800}
+#bdTrace{position:absolute;inset:0;touch-action:none;cursor:crosshair;border-radius:16px}
+.bd-opts .bd-tog{display:flex;gap:14px;flex-wrap:wrap}
+.bd-opts .t-check{display:flex;align-items:center;gap:6px;font-weight:800;min-width:0}
+#boardSec .btn{font-size:1.1rem}
+@media (max-width:900px){
+  .bd-top{grid-template-columns:1fr}
+  .bd-pic img{max-height:26vh}
+  #board{--card-w:clamp(120px,22vw,190px);--sym:clamp(44px,8vw,70px);--cw:clamp(1.1rem,2.6vw,1.6rem)}
+  .bd-sent{font-size:clamp(40px,6.4vw,64px)}
+  .bd-lab{font-size:1.25rem}
+}
+#board{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

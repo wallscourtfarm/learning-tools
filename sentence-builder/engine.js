@@ -315,3 +315,71 @@ function expandPicture(p){
   ['what','where','describe','how'].forEach(k => (p[k] || []).forEach(c => grow(c, k)));
 }
 if (typeof TOPICS !== 'undefined') TOPICS.forEach(t => t.pictures.forEach(expandPicture));
+
+/* ---------- Picture board (Colourful Semantics) and its worksheet ----------
+ * Four coloured boxes: who (orange), doing (yellow), what (green), where (blue). Who and doing are
+ * always on; the teacher turns what and where on or off. on = {what:true, where:false}.
+ * The doing word is "is jumping" (useIs) or "jumps". Verbs about having, liking or knowing keep
+ * "has", "likes", "knows": never "is having".
+ */
+const BOARD_KINDS = ['who','doing','what','where'];
+const BOARD_STATIVE = new Set('be have like love hate know want need own belong contain prefer mean seem believe understand remember see hear weigh cost fit deserve matter'.split(' '));
+function boardAux(doing, useIs){
+  if (!useIs || !doing) return null;
+  const head = doing.t.split(' ')[0];
+  if (AUX_WORDS.includes(head) || BOARD_STATIVE.has(verbBase(head))) return null;
+  return 'is';
+}
+const boardDoingText = (doing, useIs) => { const a = boardAux(doing, useIs); return (a ? a + ' ' : '') + doingWith(doing.t, a); };
+// Can this doing card finish a sentence with these boxes? (a "holds" needs the what box; a "floats" can't have one)
+const boardDoingFits = (d, on) => on.what ? d.needs !== 'none' : d.needs !== 'what';
+// The sentence state for the cards in the boxes (for parts(), textOf() and check())
+function boardState(placed, useIs){
+  const st = blank();
+  BOARD_KINDS.forEach(k => { st[k] = placed[k] || null; });
+  st.aux = boardAux(st.doing, useIs);
+  return st;
+}
+// A random sentence for this picture with every box that is on filled. null if the picture can't.
+function boardClause(p, on){
+  for (let n = 0; n < 300; n++){
+    const st = blank();
+    st.who = rnd(p.who);
+    const doings = p.doing.filter(d => fits(d, 'who', st.who) && boardDoingFits(d, on));
+    if (!doings.length) continue;
+    st.doing = rnd(doings);
+    if (on.what){
+      const bare = t => String(t).toLowerCase().replace(/^(the|a|an|some) /, '');
+      const whats = p.what.filter(w => fits(w, 'doing', st.doing) && fits(w, 'who', st.who) && bare(w.t) !== bare(np(st.who)));
+      if (!whats.length) continue;
+      st.what = rnd(whats);
+    }
+    if (on.where){
+      const wheres = p.where.filter(w => fits(w, 'who', st.who) && fits(w, 'doing', st.doing));
+      if (!wheres.length) continue;
+      st.where = rnd(wheres);
+    }
+    if (check(st, 'core', 2)) continue;
+    return st;
+  }
+  return null;
+}
+// The word cards for the tray: the cards of up to three good sentences, topped up with other cards
+// from the picture (some of which won't fit every other card: the child listens and decides).
+// per = most cards for each box. Returns {target, tray:{who:[...], ...}} or null.
+function boardTray(p, on, per = 3){
+  const target = boardClause(p, on);
+  if (!target) return null;
+  const kinds = BOARD_KINDS.filter(k => k === 'who' || k === 'doing' || on[k]);
+  const tray = {};
+  kinds.forEach(k => { tray[k] = [target[k]]; });
+  for (let n = 0; n < 6; n++){
+    const st = boardClause(p, on);
+    if (st) kinds.forEach(k => { if (tray[k].length < per - 1 && !tray[k].includes(st[k])) tray[k].push(st[k]); });
+  }
+  kinds.forEach(k => {
+    const pool = shuffle((p[k] || []).filter(c => !tray[k].includes(c) && (k !== 'doing' || boardDoingFits(c, on))));
+    while (tray[k].length < per && pool.length) tray[k].push(pool.pop());
+  });
+  return {target, tray};
+}
