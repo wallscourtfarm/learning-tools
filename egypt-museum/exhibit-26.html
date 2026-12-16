@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exhibit 26: A marble head of Cleopatra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1798d3;--ink:#1d2433;--muted:#5b6475;--bg:#f4f8fb;--card:#fff;--life:#2e8b57;--belief:#7b4fb3;--facts:#d9822b;--words:#1798d3;--think:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.6}
+header{background:var(--blue);color:#fff;padding:14px 16px}
+.hwrap{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px}
+header img{height:52px;background:#fff;border-radius:10px;padding:4px}
+header h1{margin:0;font-size:1.35em;line-height:1.2}
+header p{margin:2px 0 0;font-size:.85em;opacity:.95}
+main{max-width:860px;margin:0 auto;padding:16px}
+a{color:var(--blue)}
+.back{display:inline-block;margin-bottom:10px;font-weight:700;text-decoration:none}
+.q{background:#fff7d6;border:3px solid #f2c94c;border-radius:16px;padding:12px 16px;font-weight:800;margin:0 0 16px}
+.q span{display:block;font-size:.75em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.hero{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:16px}
+.hero img{width:100%;max-height:460px;object-fit:contain;background:#111;display:block}
+.hero .cap{padding:10px 16px}
+.badge{display:inline-block;color:#fff;border-radius:999px;padding:2px 12px;font-size:.8em;font-weight:800}
+.num{font-weight:900;color:var(--muted);margin-right:6px}
+h2.t{margin:6px 0 0;font-size:1.5em;line-height:1.2}
+h2.t .num{display:block;font-size:.6em}
+.credit{font-size:.75em;color:var(--muted);margin-top:4px}
+.sec{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:14px;border-left:10px solid var(--c);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.sec h3{margin:0 0 6px;color:var(--c);font-size:1.2em;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sec ul{margin:0;padding-left:1.2em}.sec li{margin:6px 0}
+.sec p{margin:6px 0}
+.say{border:0;background:var(--c);color:#fff;font:inherit;font-size:.7em;font-weight:800;border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.say.on{background:#222}
+.words dl{margin:0;display:grid;grid-template-columns:1fr;gap:8px}
+.words dt{font-weight:900}.words dd{margin:0 0 4px}
+.words .w{background:#eef7fc;border-radius:12px;padding:8px 12px}
+.card ol{margin:0;padding-left:1.4em}.card li{margin:6px 0;font-weight:700}
+.big{display:block;width:100%;border:0;background:var(--blue);color:#fff;font:inherit;font-weight:900;font-size:1em;border-radius:14px;padding:12px;cursor:pointer;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+a.tile{display:block;background:#fff;border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+a.tile img{width:100%;height:170px;object-fit:contain;display:block;background:#e9edf2}
+a.tile div{padding:10px 14px}
+a.tile b{display:block;font-size:1.05em;line-height:1.25;margin:4px 0}
+footer{text-align:center;color:var(--muted);font-size:.8em;padding:20px 16px 30px}
+@media (min-width:700px){.words dl{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="hwrap"><img src="../logo.png" alt="Wallscourt Farm Academy"><div><h1>Egypt Museum research</h1><p>Year 5 history: Ancient Egypt</p></div></div></header>
+<main>
+<a class="back" href="index.html">&larr; All exhibits</a>
+<p class="q"><span>Our big question</span>What can this exhibit tell us about everyday life and belief in ancient Egypt?</p>
+<div class="hero"><img src="img/26.jpg" alt="A marble head of Cleopatra">
+<div class="cap"><span class="badge" style="background:#6a4c93">After both kingdoms</span>
+<h2 class="t"><span class="num">Exhibit 26</span>A marble head of Cleopatra</h2>
+<div class="credit">Altes Museum, Berlin, public domain</div></div></div>
+<button class="big" onclick="say(this,'.sec')">Read the whole page to me</button>
+<section class="sec what" style="--c:var(--blue)"><h3>What is it?<button class="say" onclick="say(this)">Read to me</button></h3><p>This is a marble head of Queen Cleopatra VII, made between about 40 and 30 BC.</p><p>It was made in the Roman style. It is now in a museum in Berlin, Germany.</p><p>Cleopatra was the last ruler of ancient Egypt.</p></section>
+<section class="sec life" style="--c:var(--life)"><h3>Everyday life<button class="say" onclick="say(this)">Read to me</button></h3><ul><li>Cleopatra&#x27;s family came from Greece. They had ruled Egypt for about 300 years.</li><li>She was the first ruler in her family to learn the Egyptian language. She spoke many languages.</li><li>She lived in Alexandria, a busy city by the sea with a famous library and a giant lighthouse.</li><li>She wears a band round her head called a diadem. It shows she is a queen.</li></ul></section>
+<section class="sec belief" style="--c:var(--belief)"><h3>Belief<button class="say" onclick="say(this)">Read to me</button></h3><ul><li>Cleopatra wanted Egyptians to see her as a goddess. She called herself the New Isis, after a powerful mother goddess.</li><li>On temple walls, she is carved as a pharaoh, giving gifts to the gods with her son.</li><li>Like the pharaohs before her, she paid for temples and looked after the priests.</li></ul></section>
+<section class="sec facts" style="--c:var(--facts)"><h3>Amazing facts<button class="say" onclick="say(this)">Read to me</button></h3><ul><li>Cleopatra lived closer in time to us than to the building of the Great Pyramid.</li><li>She was a friend of two famous Romans, Julius Caesar and Mark Antony.</li><li>After she and Mark Antony lost a great sea battle, she died in 30 BC. Then Rome ruled Egypt and the time of the pharaohs ended.</li></ul></section>
+<section class="sec words" style="--c:var(--words)"><h3>Key words<button class="say" onclick="say(this)">Read to me</button></h3><dl><div class="w"><dt>marble</dt><dd>a hard, smooth stone used for statues</dd></div><div class="w"><dt>Roman</dt><dd>from Rome, a powerful empire based in Italy</dd></div><div class="w"><dt>diadem</dt><dd>a band worn round the head to show someone is royal</dd></div><div class="w"><dt>Isis</dt><dd>a powerful Egyptian mother goddess</dd></div><div class="w"><dt>empire</dt><dd>a group of lands ruled by one powerful ruler or country</dd></div></dl></section>
+<section class="sec think" style="--c:var(--think)"><h3>Questions to think about<button class="say" onclick="say(this)">Read to me</button></h3><ul><li>Why did the time of the pharaohs end?</li><li>Why did Cleopatra want people to think of her as a goddess?</li><li>How is this head different from older Egyptian statues?</li></ul></section>
+<section class="sec card" style="--c:var(--ink)"><h3>Help for your exhibit card<button class="say" onclick="say(this)">Read to me</button></h3><ol><li>This is ...</li><li>It was made in ... in about ... BC.</li><li>It tells us that in everyday life ...</li><li>It tells us that the Egyptians believed ...</li><li>I think the most interesting thing is ... because ...</li></ol></section>
+<a class="back" href="index.html">&larr; All exhibits</a>
+</main>
+<footer>Wallscourt Farm Academy &middot; Part of Cabot Learning Federation &middot; Y5-16.12.26a<br>No pupil information is stored by this page.</footer>
+<script>
+let cur=null;
+function voice(){const v=speechSynthesis.getVoices();return v.find(x=>x.lang==='en-GB')||v.find(x=>x.lang&&x.lang.startsWith('en'));}
+function stop(){speechSynthesis.cancel();document.querySelectorAll('.say.on,.big.on').forEach(b=>{b.classList.remove('on');b.textContent=b.dataset.l;});cur=null;}
+function say(btn,sel){
+  if(!('speechSynthesis' in window)){alert('Reading aloud does not work on this device.');return;}
+  if(cur===btn){stop();return;} stop();
+  const els=sel?document.querySelectorAll(sel):[btn.closest('.sec')];
+  let t=[];els.forEach(el=>{const c=el.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());t.push(c.innerText);});
+  const u=new SpeechSynthesisUtterance(t.join('. \n'));const v=voice();if(v)u.voice=v;u.lang='en-GB';u.rate=0.9;
+  u.onend=()=>{if(cur===btn)stop();};
+  cur=btn;btn.dataset.l=btn.dataset.l||btn.textContent;btn.classList.add('on');btn.textContent='Stop';
+  speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window){speechSynthesis.getVoices();}
+</script>
+</body>
+</html>
